@@ -1,0 +1,39 @@
+services:
+  base:
+    build:
+      context: .
+      dockerfile: docker/base.Dockerfile
+    image: ns-gym-base:latest
+
+  dev:
+    build:
+      context: .
+      dockerfile: docker/eval.Dockerfile
+      additional_contexts:
+        ns-gym-base: "service:base"
+    depends_on:
+      - base
+    volumes:
+      - .:/comp
+    mem_limit: 32g
+    memswap_limit: 32g
+    command: /bin/bash
+
+  test-submission:
+    build:
+      context: .
+      dockerfile: docker/eval.Dockerfile
+      additional_contexts:
+          ns-gym-base: "service:base"
+    depends_on:
+      - base
+    volumes:
+      - ./submission.py:/comp/submission.py
+      - ./example_submission.py:/comp/example_submission.py
+      - ./evaluator.py:/comp/evaluator.py
+      - ./src:/comp/src
+      - ./models:/comp/models
+      - ./results:/comp/results
+    mem_limit: 32g
+    memswap_limit: 32g
+    command: ["uv", "run", "python", "evaluator.py", "--mode", "local"]
