@@ -33,7 +33,7 @@ def get_agent(env_id: str):
         ####################
         ## YOUR CODE HERE ##
         ####################
-        raise NotImplementedError(f"Sumbission not implemented for {env_id}")
+        return MyModelBasedAgent()
 
     elif env_id == "CartPole-v1":
         ####################
